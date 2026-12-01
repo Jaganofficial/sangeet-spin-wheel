@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pool Party Spin Wheel</title>
+<meta name="description" content="Pool party spin wheel: big kids, silly dares and a few sips.">
+<meta name="theme-color" content="#0a5fb8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff2e93;
+    --orange: #ff8a00;
+    --gold: #ffd23f;
+    --maroon: #5a0b3c;
+    --ink: #3b0530;
+    --size: min(92vw, 64vh, 720px);
+    --display: "Baloo 2", "Poppins", system-ui, sans-serif;
+    --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @supports (height: 1dvh) {
+    :root { --size: min(92vw, 64dvh, 720px); }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--body);
+    color: #fff;
+    overflow-x: hidden;
+    background:
+      radial-gradient(1100px 620px at 50% -8%, rgba(255, 205, 40, .65), transparent 62%),
+      radial-gradient(900px 620px at 0% 100%, rgba(255, 46, 147, .7), transparent 60%),
+      radial-gradient(900px 620px at 100% 100%, rgba(0, 200, 205, .55), transparent 60%),
+      linear-gradient(160deg, #4a0a86 0%, #b3117c 46%, #ff5a1f 100%);
+    background-attachment: fixed;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* ---------- Decorations ---------- */
+  .toran {
+    position: absolute; inset: 0 0 auto 0; z-index: 2;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 0 6px; pointer-events: none;
+    border-top: 6px solid var(--gold);
+  }
+  .strand {
+    display: flex; flex-direction: column; align-items: center;
+    font-size: clamp(13px, 1.7vw, 20px); line-height: .88;
+    transform-origin: top center;
+    animation: sway 3.6s ease-in-out infinite alternate;
+    filter: drop-shadow(0 3px 3px rgba(60, 0, 40, .35));
+  }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+  .floaties { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .floaties span {
+    position: absolute; bottom: -12vh; opacity: .35;
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    from { transform: translateY(0) rotate(-12deg); }
+    to   { transform: translateY(-125vh) rotate(24deg); }
+  }
+
+  .popper {
+    position: fixed; bottom: 10px; z-index: 6;
+    font-size: clamp(40px, 6vw, 72px); line-height: 1;
+    filter: drop-shadow(0 6px 8px rgba(40, 0, 40, .45));
+    transition: transform .15s;
+  }
+  .popper.left { left: 10px; }
+  .popper.right { right: 10px; }
+  .popper.right span { display: inline-block; transform: scaleX(-1); }
+  .popper:hover { transform: scale(1.12); }
+  .popper.fire { animation: kick .5s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes kick {
+    0% { transform: scale(1); } 30% { transform: scale(1.45) translateY(-10px); } 100% { transform: scale(1); }
+  }
+
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; }
+
+  /* ---------- Layout ---------- */
+  .sound {
+    position: fixed; top: 16px; right: 14px; z-index: 8;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: 999px;
+    font-weight: 600; font-size: 14px; color: var(--ink);
+    background: #fff; box-shadow: 0 6px 18px rgba(50, 0, 50, .35);
+    transition: transform .15s, background .2s, color .2s;
+  }
+  .sound:hover { transform: translateY(-2px); }
+  .sound[aria-pressed="false"] { background: rgba(40, 0, 50, .7); color: #fff; }
+  .sound .ico { font-size: 18px; }
+
+  main {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    padding: clamp(60px, 7.4vw, 92px) 16px 110px;
+    overflow-x: hidden; overflow-x: clip;
+  }
+  @media (max-width: 560px) {
+    .sound { top: 12px; right: 10px; padding: 9px 11px; }
+    .sound .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    main { padding-top: 66px; }
+  }
+  header { text-align: center; }
+  .couple {
+    margin: 0;
+    font-family: var(--display); font-weight: 800; line-height: 1.1;
+    font-size: clamp(24px, 3.8vw, 36px);
+    color: var(--gold);
+    text-shadow: 0 2px 0 #7a0b5e, 0 4px 0 #4a0a56, 0 10px 18px rgba(40, 0, 50, .5);
+  }
+  .couple span { font-size: .8em; margin: 0 .15em; }
+  h1 {
+    margin: 0;
+    font-family: var(--display); font-weight: 800; line-height: 1.05;
+    font-size: clamp(22px, 3.4vw, 34px);
+    color: #fff8d6;
+    text-shadow: 0 2px 0 #c2185b, 0 4px 0 #7a0b5e, 0 10px 20px rgba(40, 0, 50, .5);
+    text-wrap: balance;
+  }
+
+  /* ---------- Wheel ---------- */
+  .stage { position: relative; margin-top: clamp(22px, 3.4vw, 30px); width: var(--size); height: var(--size); }
+  .sunburst {
+    position: absolute; inset: -22%; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(rgba(255, 255, 255, .18) 0 7.5deg, transparent 7.5deg 15deg);
+    -webkit-mask: radial-gradient(closest-side, #000 55%, transparent 100%);
+            mask: radial-gradient(closest-side, #000 55%, transparent 100%);
+    animation: turn 70s linear infinite;
+  }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .rim {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(#ffe27a, #ff9d00, #ffe27a, #d97a00, #ffe27a, #ff9d00, #ffe27a);
+    box-shadow: 0 0 0 4px #7a3b00, 0 18px 50px rgba(40, 0, 50, .6), 0 0 90px rgba(255, 220, 90, .7);
+  }
+  #wheel {
+    position: absolute; inset: 3.4%; width: 93.2%; height: 93.2%;
+    border-radius: 50%; will-change: transform; cursor: pointer;
+  }
+  /* Spotlight on the slice the wheel landed on: everything else dims. */
+  .spot {
+    position: absolute; inset: 3.4%; z-index: 2; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from var(--from, 0deg), transparent 0 var(--arc, 17deg), rgba(35, 0, 45, .64) 0);
+    opacity: 0; transition: opacity .45s;
+  }
+  .spot::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from var(--from, 0deg), rgba(255, 255, 255, .38) 0 var(--arc, 17deg), transparent 0);
+    animation: glow .7s ease-in-out infinite alternate;
+  }
+  .spot.on { opacity: 1; }
+  @keyframes glow { from { opacity: 0; } to { opacity: 1; } }
+  .bulb {
+    position: absolute; width: 2.3%; height: 2.3%; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff; box-shadow: 0 0 8px 3px rgba(255, 255, 255, .9);
+    animation: twinkle 1s steps(1) infinite;
+  }
+  .bulb:nth-child(odd) { animation-delay: .5s; }
+  @keyframes twinkle {
+    0%   { background: #fff; box-shadow: 0 0 9px 3px #fff; }
+    50%  { background: #ff5fa8; box-shadow: 0 0 3px 1px rgba(255, 95, 168, .6); }
+  }
+  .pointer {
+    position: absolute; top: -6.5%; left: 50%; width: 9.5%; z-index: 4;
+    transform: translateX(-50%) rotate(var(--wig, 0deg));
+    transform-origin: 50% 28%;
+    filter: drop-shadow(0 5px 5px rgba(40, 0, 40, .55));
+    pointer-events: none;
+  }
+  .hub {
+    position: absolute; top: 50%; left: 50%; z-index: 3;
+    width: 20%; height: 20%; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--display); font-weight: 800; letter-spacing: .04em;
+    font-size: calc(var(--size) * .052); color: var(--maroon);
+    background: radial-gradient(circle at 35% 30%, #fff7c2, #ffd23f 45%, #ff9500 100%);
+    box-shadow: 0 0 0 5px #fff, 0 0 0 9px #c2185b, 0 8px 18px rgba(40, 0, 40, .5);
+    transition: transform .15s;
+  }
+  .hub:hover:not(:disabled) { transform: translate(-50%, -50%) scale(1.07); }
+  .hub:disabled { cursor: default; }
+  .hub.count { font-size: calc(var(--size) * .085); }
+
+  /* ---------- Controls ---------- */
+  .cta {
+    margin-top: clamp(24px, 3.6vw, 32px);
+    padding: 12px 38px; border-radius: 999px;
+    font-family: var(--display); font-weight: 800; font-size: clamp(19px, 3vw, 24px);
+    color: var(--maroon);
+    background: linear-gradient(180deg, #fff3a3, #ffc400 55%, #ff9500);
+    box-shadow: 0 7px 0 #b85400, 0 16px 28px rgba(40, 0, 50, .45);
+    transition: transform .12s, box-shadow .12s, filter .2s;
+  }
+  .cta:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 9px 0 #b85400, 0 20px 30px rgba(40, 0, 50, .45); }
+  .cta:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 2px 0 #b85400, 0 8px 14px rgba(40, 0, 50, .45); }
+  .cta:disabled { filter: saturate(.7) brightness(.95); cursor: default; }
+  .hint { margin: 16px 0 0; font-size: 13px; color: #ffe1ef; text-align: center; }
+
+  /* ---------- Challenge list ---------- */
+  .list { width: min(100%, 1040px); margin-top: 56px; }
+  .list h2 {
+    margin: 0 0 16px; text-align: center;
+    font-family: var(--display); font-weight: 800; font-size: clamp(24px, 4vw, 32px);
+    color: #fff8d6; text-shadow: 0 3px 0 #7a0b5e;
+  }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .cards li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px; border-radius: 16px;
+    background: rgba(255, 255, 255, .94); color: var(--ink);
+    border-left: 8px solid var(--c);
+    box-shadow: 0 8px 20px rgba(40, 0, 50, .3);
+  }
+  .cards .em { font-size: 30px; line-height: 1; }
+  .cards strong { display: block; font-family: var(--display); font-weight: 800; font-size: 19px; line-height: 1.15; }
+  .cards span.k { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  .cards span.d { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: #5c2a52; }
+  .foot { margin: 40px 0 0; font-size: 14px; color: #ffe9f4; text-align: center; }
+
+  /* ---------- Result modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 20;
+    display: grid; place-items: center; padding: 18px;
+    background: rgba(45, 0, 55, .62);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+  }
+  .modal.open { opacity: 1; visibility: visible; }
+  .card {
+    position: relative; width: min(100%, 500px); text-align: center;
+    padding: 28px 26px 26px; border-radius: 28px;
+    color: var(--ink); background: #fffaf0;
+    border: 6px solid transparent;
+    background-image: linear-gradient(#fffaf0, #fffaf0), linear-gradient(135deg, #ff2e93, #ffb300, #00c2c7, #8a3ffc);
+    background-origin: border-box; background-clip: padding-box, border-box;
+    box-shadow: 0 30px 70px rgba(20, 0, 30, .6);
+    transform: scale(.7) translateY(30px);
+    transition: transform .45s cubic-bezier(.2, 1.5, .4, 1);
+  }
+  .modal.open .card { transform: none; }
+  .card .big { font-size: clamp(68px, 18vw, 96px); line-height: 1; display: inline-block; animation: bob 1s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-10px) rotate(6deg); } }
+  .kicker { margin: 10px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #b3117c; }
+  .card h3 {
+    margin: 2px 0 0; font-family: var(--display); font-weight: 800; line-height: 1.05;
+    font-size: clamp(30px, 7.4vw, 42px); color: #c2185b;
+  }
+  .card p.task { margin: 12px 0 0; font-size: clamp(18px, 4.6vw, 21px); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  .card p.desc { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #5c2a52; }
+  .chip {
+    display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; color: #6a3a00; background: #ffe7a0;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  .btn {
+    padding: 11px 22px; border-radius: 999px; font-weight: 600; font-size: 15px;
+    transition: transform .12s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { color: #fff; background: linear-gradient(135deg, #ff2e93, #ff7a00); box-shadow: 0 6px 16px rgba(255, 46, 147, .45); }
+  .btn.ghost { color: var(--ink); background: #f3e3ee; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strand, .floaties span, .sunburst, .bulb, .card .big, .spot::after { animation: none; }
+  }
+
+  /* ---------- Pool-party theme: overrides the colours above ---------- */
+  body {
+    background:
+      radial-gradient(1100px 620px at 50% -8%, rgba(255, 236, 130, .7), transparent 62%),
+      radial-gradient(900px 620px at 0% 100%, rgba(0, 224, 198, .65), transparent 60%),
+      radial-gradient(900px 620px at 100% 100%, rgba(255, 122, 60, .6), transparent 60%),
+      linear-gradient(165deg, #0a3fa6 0%, #0892d0 45%, #19c7d4 100%);
+    background-attachment: fixed;
+  }
+  .toran { border-top-color: #ffe27a; }
+  .couple { text-shadow: 0 2px 0 #0a3f8f, 0 4px 0 #062a66, 0 10px 18px rgba(0, 20, 60, .5); }
+  h1 { text-shadow: 0 2px 0 #0b6fb8, 0 4px 0 #0a3f8f, 0 10px 20px rgba(0, 20, 60, .5); }
+  .list h2 { text-shadow: 0 3px 0 #0a3f8f; }
+  .hint, .foot { color: #eaf8ff; }
+  .rules {
+    margin: 12px 0 0; padding: 7px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; text-align: center;
+    color: #fff; background: rgba(4, 30, 80, .45);
+  }
+</style>
+</head>
+<body>
+
+<div class="toran" id="toran" aria-hidden="true"></div>
+<div class="floaties" id="floaties" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<button class="sound" id="sound" type="button" aria-pressed="true">
+  <span class="ico" aria-hidden="true">🔊</span><span class="lbl">Sound on</span>
+</button>
+
+<button class="popper left" id="popL" type="button" aria-label="Pop confetti from the left"><span>🎉</span></button>
+<button class="popper right" id="popR" type="button" aria-label="Pop confetti from the right"><span>🎉</span></button>
+
+<main>
+  <header>
+    <p class="couple">Big Kids' Pool Party <span aria-hidden="true">🏊</span></p>
+    <h1>Spin &amp; Splash Wheel</h1>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="sunburst" aria-hidden="true"></div>
+    <div class="rim" aria-hidden="true"></div>
+    <canvas id="wheel" aria-hidden="true"></canvas>
+    <div class="spot" id="spot" aria-hidden="true"></div>
+    <div id="bulbs" aria-hidden="true"></div>
+    <svg class="pointer" id="pointer" viewBox="0 -12 60 92" aria-hidden="true">
+      <defs>
+        <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff3a3"/><stop offset=".5" stop-color="#ffc400"/><stop offset="1" stop-color="#ff8a00"/>
+        </linearGradient>
+      </defs>
+      <path d="M30 78 L6 26 A26 26 0 1 1 54 26 Z" fill="url(#pg)" stroke="#7a3b00" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="30" cy="17" r="10" fill="#ff2e93" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <button class="hub" id="hub" type="button" aria-label="Spin the wheel">SPIN</button>
+  </div>
+
+  <button class="cta" id="spin" type="button">🎡 Spin the Wheel</button>
+  <p class="hint">Spin it. Own it. Splash it! 💦🍻 Tap the wheel or press Space.</p>
+  <p class="rules">House rules: sips, not chugs · soft drinks count · nobody swims drunk</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+
+  <section class="list" aria-labelledby="list-h">
+    <h2 id="list-h">The dares</h2>
+    <ul class="cards" id="cards"></ul>
+  </section>
+  <p class="foot">Look out for each other in the water. 🤙</p>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="res-title" aria-hidden="true">
+  <div class="card">
+    <span class="big" id="res-emoji" aria-hidden="true">💃</span>
+    <p class="kicker">Your challenge is</p>
+    <h3 id="res-title"></h3>
+    <p class="task" id="res-task"></p>
+    <p class="desc" id="res-desc"></p>
+    <span class="chip" id="res-chip"></span>
+    <div class="actions">
+      <button class="btn primary" id="again" type="button">Spin again 🎡</button>
+      <button class="btn ghost" id="close" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // How long the wheel rests on its slice before the challenge popup appears.
+  const REVEAL_DELAY_S = 3;
+
+  // e: emoji, l: label on the wheel, t: popup title, k: the challenge, d: the cute line, chip: the tag.
+  const CHALLENGES = [
+    { e: '💣', l: 'Cannonball!', t: 'Cannonball!', chip: '💦 Biggest splash',
+      k: 'Do your best cannonball. The crowd scores the splash out of 10.',
+      d: "Under a 7? That's a sip, champ." },
+    { e: '🙈', l: 'Marco Polo', t: 'Marco Polo', chip: '⏱ 1 minute, shallow end',
+      k: "You're Marco. Eyes shut, tag one person in the shallow end.",
+      d: 'Whoever you tag takes a sip. Tag nobody in a minute and the sip is yours.' },
+    { e: '🤺', l: 'Noodle Duel', t: 'Noodle Duel', chip: '⚔️ First to 3 hits',
+      k: 'Pick a rival for a pool-noodle sword fight.',
+      d: 'No noodles? Rolled-up towels work. Loser sips, winner gloats.' },
+    { e: '🔫', l: 'Water Gun Duel', t: 'Water Gun Duel', chip: '🤠 Three steps, then fire',
+      k: 'Back to back with a rival, three steps, turn and fire.',
+      d: 'Water guns or bare-hand splashes. First one soaked takes a sip.' },
+    { e: '🥤', l: 'No-Spill Walk', t: 'No-Spill Walk', chip: '🙌 Hands up high',
+      k: 'Cross the pool holding your drink above your head.',
+      d: 'Spill a single drop and you owe everyone a refill.' },
+    { e: '🦆', l: 'Floatie Race', t: 'Floatie Race', chip: '🏁 One width',
+      k: 'Race a rival across the pool on floats. No feet on the floor!',
+      d: 'Paddle like your pocket money depends on it. Loser sips.' },
+    { e: '🐬', l: 'Synchro Swim', t: 'Synchro Swim', chip: '⏱ 20 seconds',
+      k: 'Grab a partner and perform a synchronised swimming routine.',
+      d: 'Pointed toes and serious faces only. If the crowd laughs, you both sip.' },
+    { e: '🐶', l: 'Doggy Paddle', t: 'Doggy Paddle', chip: '🐾 One width',
+      k: 'Doggy-paddle one width of the pool. Barking is encouraged.',
+      d: 'Any other stroke and you go back to the start, good boy.' },
+    { e: '🕺', l: 'Dad Dance', t: 'Dad Dance', chip: '⏱ 20 seconds',
+      k: 'Show off your best dad moves in the shallow end.',
+      d: 'Finger guns are mandatory. The worst move of the night earns a group cheer.' },
+    { e: '🦸', l: 'Towel Cape', t: 'Towel Cape', chip: '🦸 Name and power',
+      k: 'Tie a towel as a cape and make a superhero entrance.',
+      d: 'Announce your hero name and your superpower. Weak power? Sip.' },
+    { e: '🎤', l: 'Rhyme Rockstar', t: 'Rhyme Rockstar', chip: '🎸 Air guitar on',
+      k: 'Sing a nursery rhyme like a rock star.',
+      d: 'Full stadium energy. The crowd joins in for the last line.' },
+    { e: '🍻', l: 'Cheers!', t: 'Cheers!', chip: '🥂 Everybody sips',
+      k: 'Everyone raises a glass. You give the toast.',
+      d: 'Make it heartfelt, or make it embarrassing. Ideally both.' },
+    { e: '👉', l: 'You Drink!', t: 'You Drink!', chip: '🎯 Your pick',
+      k: 'Pick anyone at the party to take a sip.',
+      d: 'Choose wisely. Revenge is only one spin away.' },
+    { e: '📜', l: 'Rule Maker', t: 'Rule Maker', chip: '👑 Until your next turn',
+      k: 'Make one rule everyone must follow until your next turn.',
+      d: 'Break the rule, take a sip. Yes, "no first names" is allowed.' },
+    { e: '🤐', l: 'Truth or Sip', t: 'Truth or Sip', chip: '🤔 One question',
+      k: 'The group asks you one question. Answer honestly or take a sip.',
+      d: 'Choose your pain: the truth, or the glass.' },
+    { e: '🙅', l: 'Never Have I…', t: 'Never Have I Ever', chip: '🙋 Guilty ones sip',
+      k: 'Say one "Never have I ever…". Whoever has done it takes a sip.',
+      d: 'Aim it at one friend in particular. You know the one.' },
+    { e: '📺', l: 'Cartoon Quiz', t: 'Cartoon Quiz', chip: '⏱ 10 seconds',
+      k: 'Name 5 cartoons from your childhood in 10 seconds.',
+      d: 'Miss it and you sip. Tom and Jerry only counts once.' },
+    { e: '🍹', l: 'Bartender', t: 'Bartender', chip: '🧉 Mocktails count',
+      k: 'Mix a drink for the person on your left.',
+      d: 'They rate it out of 10. Under a 5 and you have to taste it too.' },
+    { e: '💧', l: 'Water Round', t: 'Water Round', chip: '🚰 One full glass',
+      k: 'Everybody drinks a full glass of water.',
+      d: 'Hydration is cool. So are you. Future you says thanks.' },
+    { e: '👶', l: 'Baby Talk', t: 'Baby Talk', chip: '🍼 Until your next turn',
+      k: 'Talk like a five-year-old until your next turn.',
+      d: 'Slip back into your grown-up voice and that is a sip.' },
+    { e: '🎁', l: "You're Safe!", t: "You're Safe!", chip: '😎 No dare',
+      k: "You're safe! Pick the next person to spin.",
+      d: 'Lucky you. Now choose your victim wisely.' },
+  ];
+  // Seven colours over 21 slices: neighbours never match, including across the seam.
+  const SLICE = ['#ff2e93', '#ff8a00', '#ffd400', '#1fc77a', '#00b8c4', '#2f7bff', '#8a3ffc'];
+  CHALLENGES.forEach((ch, i) => { ch.c = SLICE[i % SLICE.length]; });
+  const CONFETTI = ['#ff2e93', '#ffd400', '#00c2c7', '#8a3ffc', '#ff8a00', '#1fc77a', '#ffffff', '#ff4b3e'];
+
+  const N = CHALLENGES.length;
+  const TAU = Math.PI * 2;
+  const ARC = TAU / N;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const $ = (id) => document.getElementById(id);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const wheel = $('wheel'), pointer = $('pointer'), spot = $('spot');
+  const hub = $('hub'), spinBtn = $('spin'), modal = $('modal'), live = $('live');
+
+  /* ================= Sound ================= */
+  const sfx = (() => {
+    let ctx = null, on = true, lastTick = 0;
+    try { on = localStorage.getItem('sangeet-sound') !== 'off'; } catch (_) {}
+
+    function ac() {
+      if (!on) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(freq, dur, { type = 'sine', vol = 0.2, at = 0, to = null } = {}) {
+      const a = ac(); if (!a) return;
+      const t = a.currentTime + at;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(a.destination);
+      o.start(t); o.stop(t + dur + 0.03);
+    }
+    function noise(dur, { vol = 0.3, at = 0, from = 4000, to = 400, q = 0.8, type = 'lowpass' } = {}) {
+      const a = ac(); if (!a) return;
+      const t = a.currentTime + at;
+      const len = Math.max(1, Math.floor(a.sampleRate * dur));
+      const buf = a.createBuffer(1, len, a.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(); src.buffer = buf;
+      const f = a.createBiquadFilter(); f.type = type; f.Q.value = q;
+      f.frequency.setValueAtTime(from, t);
+      f.frequency.exponentialRampToValueAtTime(to, t + dur);
+      const g = a.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f).connect(g).connect(a.destination);
+      src.start(t);
+    }
+    return {
+      get on() { return on; },
+      set(v) {
+        on = v;
+        try { localStorage.setItem('sangeet-sound', v ? 'on' : 'off'); } catch (_) {}
+        if (!v && ctx) ctx.suspend();
+      },
+      // The last slow clicks are lower and heavier than the fast ones.
+      tick(heavy) {
+        const now = performance.now();
+        if (now - lastTick < 42) return;
+        lastTick = now;
+        if (heavy) tone(760, 0.075, { type: 'triangle', vol: 0.26, to: 400 });
+        else tone(1150, 0.045, { type: 'triangle', vol: 0.16, to: 620 });
+      },
+      whoosh() { noise(0.7, { vol: 0.16, from: 300, to: 3200, q: 1.4, type: 'bandpass' }); },
+      // A drum roll that swells while the wheel hangs on a peg.
+      roll(ms) {
+        const n = Math.max(4, Math.floor(ms / 58));
+        for (let i = 0; i < n; i++) {
+          const p = i / n;
+          noise(0.05, { vol: 0.05 + 0.2 * p, at: i * 0.058, from: 2600, to: 900 });
+          if (i % 2 === 0) tone(150, 0.05, { type: 'triangle', vol: 0.05 + 0.12 * p, at: i * 0.058 });
+        }
+      },
+      pop(at = 0) {
+        noise(0.22, { vol: 0.45, at, from: 6000, to: 500 });
+        tone(190, 0.16, { type: 'sine', vol: 0.4, at, to: 60 });
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+          tone(f, 0.26, { type: 'triangle', vol: 0.2, at: i * 0.09 }));
+        [1046.5, 1318.5, 1568].forEach((f) => tone(f, 0.9, { type: 'sine', vol: 0.1, at: 0.5 }));
+      },
+      count() { tone(660, 0.08, { type: 'sine', vol: 0.09 }); },
+      reveal() {
+        [783.99, 1046.5, 1568].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.2, at: i * 0.1 }));
+      },
+      blip() { tone(880, 0.09, { type: 'sine', vol: 0.15, to: 1320 }); },
+    };
+  })();
+
+  const soundBtn = $('sound');
+  function paintSound() {
+    soundBtn.setAttribute('aria-pressed', String(sfx.on));
+    soundBtn.querySelector('.ico').textContent = sfx.on ? '🔊' : '🔇';
+    soundBtn.querySelector('.lbl').textContent = sfx.on ? 'Sound on' : 'Sound off';
+  }
+  soundBtn.addEventListener('click', () => { sfx.set(!sfx.on); paintSound(); sfx.blip(); });
+  paintSound();
+
+  /* ================= Wheel drawing ================= */
+  function inkFor(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    return lum > 0.62 ? '#4a0635' : '#ffffff';
+  }
+
+  function drawWheel() {
+    const css = wheel.clientWidth;
+    if (!css) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    wheel.width = wheel.height = Math.round(css * dpr);
+    const c = wheel.getContext('2d');
+    const R = wheel.width / 2;
+    c.translate(R, R);
+
+    CHALLENGES.forEach((ch, i) => {
+      const start = -Math.PI / 2 + i * ARC;
+
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.arc(0, 0, R, start, start + ARC);
+      c.closePath();
+      c.fillStyle = ch.c;
+      c.fill();
+      const shade = c.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
+      shade.addColorStop(0, 'rgba(255,255,255,.30)');
+      shade.addColorStop(0.6, 'rgba(255,255,255,0)');
+      shade.addColorStop(1, 'rgba(0,0,0,.20)');
+      c.fillStyle = shade;
+      c.fill();
+      c.lineWidth = R * 0.007;
+      c.strokeStyle = 'rgba(255,255,255,.85)';
+      c.stroke();
+
+      c.save();
+      c.rotate(start + ARC / 2);
+      c.textBaseline = 'middle';
+
+      // Emoji near the rim, upright when its slice is under the pointer.
+      c.save();
+      c.translate(R * 0.868, 0);
+      c.rotate(Math.PI / 2);
+      c.textAlign = 'center';
+      c.font = `${R * 0.104}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+      c.fillText(ch.e, 0, R * 0.006);
+      c.restore();
+
+      // Label, reading outward along the slice; shrunk to fit if it is long.
+      const maxW = R * 0.5;
+      let fs = R * 0.056;
+      c.font = `800 ${fs}px "Baloo 2","Poppins",sans-serif`;
+      const w = c.measureText(ch.l).width;
+      if (w > maxW) { fs *= maxW / w; c.font = `800 ${fs}px "Baloo 2","Poppins",sans-serif`; }
+      c.textAlign = 'right';
+      c.fillStyle = inkFor(ch.c);
+      if (c.fillStyle === '#ffffff') { c.shadowColor = 'rgba(40,0,40,.5)'; c.shadowBlur = R * 0.012; c.shadowOffsetY = R * 0.004; }
+      c.fillText(ch.l, R * 0.785, fs * 0.07);
+      c.restore();
+    });
+
+    // Pegs on every slice boundary.
+    for (let i = 0; i < N; i++) {
+      const a = -Math.PI / 2 + i * ARC;
+      c.beginPath();
+      c.arc(Math.cos(a) * R * 0.958, Math.sin(a) * R * 0.958, R * 0.019, 0, TAU);
+      c.fillStyle = '#fff8d6';
+      c.strokeStyle = '#7a3b00';
+      c.lineWidth = R * 0.006;
+      c.fill(); c.stroke();
+    }
+  }
+
+  function buildBulbs() {
+    const box = $('bulbs');
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU;
+      const b = document.createElement('i');
+      b.className = 'bulb';
+      b.style.left = (50 + 48.3 * Math.cos(a)) + '%';
+      b.style.top = (50 + 48.3 * Math.sin(a)) + '%';
+      box.appendChild(b);
+    }
+  }
+
+  /* ================= Spin ================= */
+  let rotation = 0, spinning = false, waiting = false, lastIndex = -1, tickIdx = 0;
+  let wig = 0, settleRaf = 0, spins = 0, revealTimer = 0;
+
+  // The slice under the pointer. As the wheel turns, this counts down: k+1, k, k-1…
+  const indexAt = (r) => Math.floor(mod(-r, TAU) / ARC);
+
+  // Short push-off, then a long coast to a stop (velocity is continuous).
+  const T0 = 0.07, TOTAL = T0 / 2 + (1 - T0) / 4;
+  function coast(t) {
+    if (t < T0) return (t * t) / (2 * T0) / TOTAL;
+    const u = (1 - t) / (1 - T0);
+    return (T0 / 2 + ((1 - T0) / 4) * (1 - u * u * u * u)) / TOTAL;
+  }
+  const sineInOut = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
+  const sineOut = (t) => Math.sin((Math.PI / 2) * t);
+  const outBack = (t) => { const s = 1.3, u = t - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+
+  function render() {
+    wheel.style.transform = `rotate(${rotation}rad)`;
+    pointer.style.setProperty('--wig', wig.toFixed(2) + 'deg');
+  }
+
+  function settlePointer() {
+    cancelAnimationFrame(settleRaf);
+    const step = () => {
+      wig *= 0.78;
+      if (Math.abs(wig) < 0.2) wig = 0;
+      render();
+      if (wig !== 0) settleRaf = requestAnimationFrame(step);
+    };
+    settleRaf = requestAnimationFrame(step);
+  }
+
+  function setState(mode, n) {
+    const busy = mode !== 'idle';
+    spinBtn.disabled = hub.disabled = busy;
+    hub.classList.toggle('count', mode === 'wait');
+    if (mode === 'spin') { spinBtn.textContent = '🌀 Spinning…'; hub.textContent = '🤞'; }
+    else if (mode === 'wait') { spinBtn.textContent = `🥁 Challenge in ${n}…`; hub.textContent = String(n); }
+    else { spinBtn.textContent = '🎡 Spin the Wheel'; hub.textContent = 'SPIN'; }
+  }
+
+  function showSpot(k) {
+    spot.style.setProperty('--from', ((k * ARC + rotation) * 180 / Math.PI).toFixed(3) + 'deg');
+    spot.style.setProperty('--arc', (360 / N).toFixed(3) + 'deg');
+    spot.classList.add('on');
+  }
+
+  /*
+   * Every spin ends in one of three ways, so the last second is never predictable:
+   *   tip    – the wheel stalls right on a peg, hangs there, then tips over into the next slice
+   *   almost – it creeps up to the next peg as if to tip over, then rocks back and stays
+   *   plain  – a long, slow coast to a stop
+   * A position inside the winning slice is written as f: 0 where the slice arrives under the
+   * pointer, 1 where it would leave.
+   */
+  function spin() {
+    if (spinning || waiting) return;
+    closeModal();
+    spot.classList.remove('on');
+    spinning = true;
+    setState('spin');
+    cancelAnimationFrame(settleRaf);
+
+    let k;
+    do { k = Math.floor(Math.random() * N); } while (k === lastIndex);
+    const r = Math.random();
+    const style = reduced ? 'plain' : r < 0.45 ? 'tip' : r < 0.8 ? 'almost' : 'plain';
+    const fEnd = style === 'tip' ? rand(0.17, 0.3) : style === 'almost' ? rand(0.78, 0.84) : rand(0.3, 0.7);
+
+    const delta = mod(mod(-(k + 1 - fEnd) * ARC, TAU) - mod(rotation, TAU), TAU);
+    const turns = reduced ? 2 : 5 + Math.floor(Math.random() * 3);
+    const end = rotation + delta + turns * TAU;
+    const at = (f) => end + (f - fEnd) * ARC;
+    const mainDur = reduced ? 2600 : rand(6200, 7400);
+
+    const segs = [];
+    if (style === 'tip') {
+      segs.push({ to: at(-0.045), dur: mainDur, ease: coast });
+      segs.push({ to: at(-0.006), dur: rand(1100, 1600), ease: sineInOut, bend: [-8, -26], roll: true });
+      segs.push({ to: end, dur: 1100, ease: outBack });
+    } else if (style === 'almost') {
+      segs.push({ to: at(0.86), dur: mainDur, ease: coast });
+      segs.push({ to: at(0.975), dur: rand(1300, 1800), ease: sineOut, bend: [-6, -25], roll: true });
+      segs.push({ to: end, dur: 1000, ease: sineInOut });
+    } else {
+      segs.push({ to: end, dur: mainDur, ease: coast });
+    }
+
+    let si = 0, segFrom = rotation, segT0 = performance.now();
+    let prevR = rotation, prevNow = segT0;
+    tickIdx = indexAt(rotation);
+    sfx.whoosh();
+
+    const frame = (now) => {
+      const seg = segs[si];
+      const t = Math.min(1, (now - segT0) / seg.dur);
+      rotation = segFrom + (seg.to - segFrom) * seg.ease(t);
+      const speed = Math.abs(rotation - prevR) / Math.max(1, now - prevNow); // rad per ms
+      prevR = rotation; prevNow = now;
+
+      const idx = indexAt(rotation);
+      if (idx !== tickIdx) { tickIdx = idx; wig = -25; sfx.tick(speed < 0.0012); }
+      else if (seg.bend) { wig += (seg.bend[0] + (seg.bend[1] - seg.bend[0]) * t - wig) * 0.25; } // the peg leans on the pointer
+      else wig *= 0.8;
+      render();
+
+      if (t >= 1) {
+        si++;
+        if (si >= segs.length) { finish(); return; }
+        segFrom = rotation; segT0 = now;
+        if (segs[si].roll) sfx.roll(segs[si].dur);
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    const k = indexAt(rotation); // read the slice off the wheel, so the popup always matches it
+    rotation = mod(rotation, TAU);
+    lastIndex = k;
+    spinning = false;
+    spins++;
+    settlePointer();
+    showSpot(k);
+    sfx.win();
+    celebrate();
+    startReveal(CHALLENGES[k]);
+  }
+
+  function startReveal(ch) {
+    let left = reduced ? 3 : REVEAL_DELAY_S;
+    waiting = true;
+    setState('wait', left);
+    live.textContent = `The wheel stopped on ${ch.t}.`;
+    clearInterval(revealTimer);
+    revealTimer = setInterval(() => {
+      left--;
+      if (left > 0) { setState('wait', left); if (left <= 3) sfx.count(); return; }
+      clearInterval(revealTimer);
+      waiting = false;
+      setState('idle');
+      live.textContent = `Spin ${spins}: ${ch.t}. ${ch.k} ${ch.d}`;
+      sfx.reveal(); sfx.pop();
+      firePopper('L', reduced ? 20 : 70); firePopper('R', reduced ? 20 : 70);
+      openModal(ch);
+    }, 1000);
+  }
+
+  /* ================= Result modal ================= */
+  function openModal(ch) {
+    $('res-emoji').textContent = ch.e;
+    $('res-title').textContent = ch.t;
+    $('res-task').textContent = ch.k;
+    $('res-desc').textContent = ch.d;
+    $('res-chip').textContent = ch.chip;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    $('again').focus({ preventScroll: true });
+  }
+  function closeModal() {
+    if (!modal.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    spinBtn.focus({ preventScroll: true });
+  }
+
+  /* ================= Confetti ================= */
+  const cv = $('confetti'), cx = cv.getContext('2d');
+  let parts = [], confRaf = 0, lastT = 0, W = 0, H = 0;
+
+  function sizeConfetti() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function addPiece(x, y, vx, vy) {
+    parts.push({
+      x, y, vx, vy,
+      w: rand(6, 13), h: rand(8, 18),
+      rot: rand(0, TAU), vr: rand(-0.3, 0.3),
+      flip: rand(0, TAU), vf: rand(0.1, 0.32),
+      color: CONFETTI[(Math.random() * CONFETTI.length) | 0],
+      shape: Math.random() < 0.22 ? 1 : Math.random() < 0.2 ? 2 : 0,
+      life: 0, ttl: rand(170, 280),
+    });
+  }
+  function burst(x, y, angle, spread, count, power) {
+    for (let i = 0; i < count; i++) {
+      const a = angle + rand(-spread, spread), v = power * rand(0.45, 1);
+      addPiece(x, y, Math.cos(a) * v, Math.sin(a) * v);
+    }
+    startConfetti();
+  }
+  function shower(count) {
+    for (let i = 0; i < count; i++) addPiece(rand(0, W), rand(-H * 0.3, -10), rand(-1.5, 1.5), rand(1, 4));
+    startConfetti();
+  }
+  function startConfetti() {
+    if (confRaf) return;
+    lastT = performance.now();
+    confRaf = requestAnimationFrame(stepConfetti);
+  }
+  function stepConfetti(now) {
+    const k = Math.min(2.5, (now - lastT) / 16.667);
+    lastT = now;
+    cx.clearRect(0, 0, W, H);
+    const drag = Math.pow(0.985, k);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vx *= drag;
+      p.vy = p.vy * drag + 0.3 * k;
+      if (p.vy > 5.5) p.vy = 5.5;
+      p.x += (p.vx + Math.sin(p.flip) * 0.7) * k;
+      p.y += p.vy * k;
+      p.rot += p.vr * k; p.flip += p.vf * k; p.life += k;
+      if (p.y > H + 30 || p.life > p.ttl) { parts.splice(i, 1); continue; }
+      cx.save();
+      cx.translate(p.x, p.y);
+      cx.rotate(p.rot);
+      cx.globalAlpha = Math.min(1, (p.ttl - p.life) / 30);
+      cx.fillStyle = p.color;
+      const sy = Math.cos(p.flip);
+      if (p.shape === 1) { cx.beginPath(); cx.arc(0, 0, p.w * 0.5, 0, TAU); cx.fill(); }
+      else if (p.shape === 2) { cx.scale(1, sy); cx.fillRect(-p.w * 0.2, -p.h, p.w * 0.4, p.h * 2); }
+      else { cx.scale(1, sy); cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      cx.restore();
+    }
+    if (parts.length) confRaf = requestAnimationFrame(stepConfetti);
+    else { confRaf = 0; cx.clearRect(0, 0, W, H); }
+  }
+
+  const popL = $('popL'), popR = $('popR');
+  function firePopper(side, count) {
+    const el = side === 'L' ? popL : popR;
+    el.classList.remove('fire'); void el.offsetWidth; el.classList.add('fire');
+    const power = Math.sqrt(H) * 0.95;
+    if (side === 'L') burst(30, H - 40, -Math.PI * 0.32, 0.36, count, power);
+    else burst(W - 30, H - 40, -Math.PI * 0.68, 0.36, count, power);
+  }
+  function celebrate() {
+    const n = reduced ? 30 : 110;
+    sfx.pop(); firePopper('L', n); firePopper('R', n);
+    if (reduced) return;
+    setTimeout(() => shower(90), 250);
+    setTimeout(() => { sfx.pop(); firePopper('L', 70); firePopper('R', 70); }, 650);
+  }
+
+  /* ================= Decorations ================= */
+  function buildToran() {
+    const box = $('toran');
+    box.textContent = '';
+    const count = Math.max(9, Math.min(33, Math.floor(window.innerWidth / 46)));
+    const scallops = count > 16 ? 4 : 2;
+    for (let i = 0; i < count; i++) {
+      const len = 1 + Math.round(3 * Math.abs(Math.sin((i / (count - 1)) * Math.PI * scallops)));
+      const s = document.createElement('div');
+      s.className = 'strand';
+      s.style.animationDelay = (-Math.random() * 3.6).toFixed(2) + 's';
+      let html = '';
+      for (let j = 0; j < len; j++) html += `<span>${(i + j) % 2 ? '🌺' : '🌸'}</span>`;
+      html += `<span>${len === 4 ? '🍍' : '🍃'}</span>`;
+      s.innerHTML = html;
+      box.appendChild(s);
+    }
+  }
+  function buildFloaties() {
+    const box = $('floaties');
+    const set = ['🍻', '🌊', '🦆', '💦', '🏖️', '🍹', '⛱️', '🏊', '😎', '🌴'];
+    const count = window.innerWidth < 600 ? 8 : 14;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.textContent = set[i % set.length];
+      s.style.left = rand(2, 96).toFixed(1) + '%';
+      s.style.fontSize = rand(18, 36).toFixed(0) + 'px';
+      const d = rand(12, 24);
+      s.style.animationDuration = d.toFixed(1) + 's';
+      s.style.animationDelay = (-rand(0, d)).toFixed(1) + 's';
+      box.appendChild(s);
+    }
+  }
+  function buildCards() {
+    const ul = $('cards');
+    CHALLENGES.forEach((ch) => {
+      const li = document.createElement('li');
+      li.style.setProperty('--c', ch.c);
+      const em = document.createElement('span'); em.className = 'em'; em.textContent = ch.e; em.setAttribute('aria-hidden', 'true');
+      const body = document.createElement('div');
+      const t = document.createElement('strong'); t.textContent = ch.t;
+      const k = document.createElement('span'); k.className = 'k'; k.textContent = ch.k;
+      const d = document.createElement('span'); d.className = 'd'; d.textContent = ch.d;
+      body.append(t, k, d);
+      li.append(em, body);
+      ul.appendChild(li);
+    });
+  }
+
+  /* ================= Wiring ================= */
+  spinBtn.addEventListener('click', spin);
+  hub.addEventListener('click', spin);
+  wheel.addEventListener('click', spin);
+  $('again').addEventListener('click', spin);
+  $('close').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  popL.addEventListener('click', () => { sfx.pop(); firePopper('L', 80); });
+  popR.addEventListener('click', () => { sfx.pop(); firePopper('R', 80); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.code !== 'Space' || e.repeat) return;
+    const el = document.activeElement;
+    if (el && el.tagName === 'BUTTON' && !el.disabled) return; // the focused button handles it
+    e.preventDefault();
+    spin();
+  });
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { drawWheel(); sizeConfetti(); buildToran(); }, 120);
+  });
+
+  buildBulbs(); buildToran(); buildFloaties(); buildCards();
+  sizeConfetti(); drawWheel(); render();
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('800 20px "Baloo 2"').then(drawWheel).catch(() => {});
+  }
+  if (!reduced) setTimeout(() => shower(70), 500);
+})();
+</script>
+</body>
+</html>
